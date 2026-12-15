@@ -19,7 +19,16 @@ final class TabBarSnow: NSObject, UIInteraction {
 
 		let snow = TabBarSnow()
 		tabBar.addInteraction(snow)
+		allSnows.add(snow)
 		return snow
+	}
+
+	/// Takes the snow off every tab bar, with its picture. It starts again, empty, when it snows again.
+	static func removeAll() {
+		for snow in allSnows.allObjects {
+			snow.view?.removeInteraction(snow)
+		}
+		allSnows.removeAllObjects()
 	}
 
 	/// The snow view that moves the snow now. The snow view of another tab takes over when it comes in.
@@ -70,6 +79,8 @@ final class TabBarSnow: NSObject, UIInteraction {
 	}
 
 	// MARK: - Privates
+
+	private static let allSnows = NSHashTable<TabBarSnow>.weakObjects()
 
 	/// How far the snow goes above the tab bar, to the sides of it and below it: it lies on the tab bar and hangs over its sides.
 	private static let insets = UIEdgeInsets(top: 40, left: 8, bottom: 8, right: 8)

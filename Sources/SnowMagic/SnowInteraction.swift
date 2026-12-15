@@ -37,6 +37,8 @@ public final class SnowInteraction: NSObject, UIInteraction {
 	// MARK: - Privates
 
 	private static let enabledKey = "SnowMagicIsEnabled"
+	/// The number of snow interactions that are on a view. The snow of the tab bar stays while there is one, and goes with the last one.
+	private static var attachedCount = 0
 
 	private var snowView: SnowView?
 
@@ -48,7 +50,16 @@ public final class SnowInteraction: NSObject, UIInteraction {
 	}
 
 	public func didMove(to view: UIView?) {
+		let wasAttached = (self.view != nil)
 		self.view = view
+		if view != nil && wasAttached == false {
+			Self.attachedCount += 1
+		} else if view == nil && wasAttached == true {
+			Self.attachedCount -= 1
+			if Self.attachedCount <= 0 {
+				TabBarSnow.removeAll()
+			}
+		}
 		snowView?.removeFromSuperview()
 		snowView = nil
 		if let collectionView = view as? UICollectionView {
